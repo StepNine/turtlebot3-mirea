@@ -135,9 +135,18 @@ index 4584034..affdd0d 100644
    direction: ROS_TO_GZ
  
 diff --git a/turtlebot3_gazebo/src/turtlebot3_drive.cpp b/turtlebot3_gazebo/src/turtlebot3_drive.cpp
-index 2404ca1..fc83553 100644
+index 2404ca1..374acdb 100644
 --- a/turtlebot3_gazebo/src/turtlebot3_drive.cpp
 +++ b/turtlebot3_gazebo/src/turtlebot3_drive.cpp
+@@ -55,7 +55,7 @@ Turtlebot3Drive::Turtlebot3Drive()
+   /************************************************************
+   ** Initialise ROS timers
+   ************************************************************/
+-  update_timer_ = this->create_wall_timer(10ms, std::bind(&Turtlebot3Drive::update_callback, this));
++  update_timer_ = this->create_timer(10ms, std::bind(&Turtlebot3Drive::update_callback, this));
+ 
+   RCLCPP_INFO(this->get_logger(), "Turtlebot3 simulation node has been initialised");
+ }
 @@ -109,56 +109,13 @@ void Turtlebot3Drive::update_cmd_vel(double linear, double angular)
  ********************************************************************************/
  void Turtlebot3Drive::update_callback()

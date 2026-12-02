@@ -6,7 +6,7 @@
 
 Почти всё взято готовым: робот и симуляция от ROBOTIS, фильтр из открытой библиотеки ZipCPU, обвязка модели из примеров Verilator. Своего кода около 20 строк, каждая правка показана ниже вместе с местом, откуда она взята.
 
-> **Статус на 02.12.2026.** Описаны план и команды, стенд ещё не собран. Результаты появятся в [разделе 8](#8-запуск-и-результаты).
+> **Статус на 03.12.2026.** Стенд собран в Lima на MacBook (Apple M4), обе части работают. Результаты в [разделе 8](#результаты), файлы в папке [`results/`](results/).
 
 ## Содержание
 
@@ -171,7 +171,7 @@ sudo apt install ros-jazzy-desktop ros-dev-tools
 ### 5.3 Gazebo, Verilator, Python
 
 ```bash
-sudo apt install ros-jazzy-ros-gz verilator build-essential git python3-pandas python3-matplotlib
+sudo apt install ros-jazzy-ros-gz verilator build-essential git python3-pandas python3-matplotlib xvfb
 ```
 
 Gazebo Harmonic для Jazzy ставится одним пакетом `ros-jazzy-ros-gz` ([страница Gazebo][gz-ros-install]). Verilator в Ubuntu 24.04 версии 5.020 ([пакет][ubuntu-vl]). Ставить его нужно в Ubuntu, а не на мак: модель должна собираться той же версией Verilator, что и его библиотека.
@@ -204,10 +204,10 @@ source ~/.bashrc
 Терминал 1, мир с роботом:
 
 ```bash
-ros2 launch turtlebot3_gazebo empty_world.launch.py
+xvfb-run -a ros2 launch turtlebot3_gazebo empty_world.launch.py
 ```
 
-Если сервер Gazebo падает с ошибкой графики, см. [раздел 9](#9-что-может-не-получиться): мир запускается через `xvfb-run`.
+В Lima нет экрана, поэтому мир запускается на виртуальном экране Xvfb (почему, см. [раздел 9](#9-что-может-не-получиться)). Без `xvfb-run` окно Gazebo падает, а сервер за 180 с так и не начал публиковать `/odom`.
 
 Терминал 2 (новый `limactl shell ros`), координаты робота:
 
@@ -344,7 +344,14 @@ void Turtlebot3Drive::update_callback()
 }
 ```
 
-Один вызов таймера даёт один такт фильтра, это и есть дискретное время.
+Ещё одно слово в [строке 58][tb-timer]: `create_wall_timer` заменяется на `create_timer`, а узел запускается с параметром `use_sim_time:=true`.
+
+```diff
+-  update_timer_ = this->create_wall_timer(10ms, std::bind(&Turtlebot3Drive::update_callback, this));
++  update_timer_ = this->create_timer(10ms, std::bind(&Turtlebot3Drive::update_callback, this));
+```
+
+Без этого таймер идёт по часам компьютера, а симуляция в Lima без видеокарты работает медленнее реального времени (на стенде от 0,19 до 1,49 от реального). Фильтр тогда успевал сделать сотни тактов за доли секунды симуляции, и разгон с фильтром почти не отличался от разгона без него. `create_timer` по описанию в `rclcpp/node.hpp` создаёт таймер по часам узла, а с `use_sim_time:=true` часы узла это время симуляции из топика `/clock`. Теперь один такт фильтра это ровно 10 мс времени симуляции, это и есть дискретное время.
 
 ### 7.5 Сборка и сохранение правок
 
@@ -369,14 +376,14 @@ git -C src/turtlebot3_simulations diff > ~/turtlebot3-mirea/part2/turtlebot3_gaz
 | `turtlebot3_burger_bridge.yaml` | 1 слово |
 | `CMakeLists.txt` | 1 слово и 2 строки |
 | `turtlebot3_drive.hpp` | 2 строки |
-| `turtlebot3_drive.cpp` | 7 строк |
+| `turtlebot3_drive.cpp` | 7 строк и 1 слово |
 | `scripts/plot_odom.py` | 12 строк по примеру matplotlib |
 
 ## 8. Запуск и результаты
 
 Делается два прогона с одинаковым стартом.
 
-**Без фильтра.** Терминал 1: `ros2 launch turtlebot3_gazebo empty_world.launch.py`. Терминал 2, запись одометрии:
+**Без фильтра.** Терминал 1: `xvfb-run -a ros2 launch turtlebot3_gazebo empty_world.launch.py`. Терминал 2, запись одометрии:
 
 ```bash
 ros2 topic echo /odom --csv --no-arr > ~/turtlebot3-mirea/odom_raw.csv
@@ -399,7 +406,7 @@ ros2 topic echo /odom --csv --no-arr > ~/turtlebot3-mirea/odom_filter.csv
 Терминал 3:
 
 ```bash
-ros2 run turtlebot3_gazebo turtlebot3_drive
+ros2 run turtlebot3_gazebo turtlebot3_drive --ros-args -p use_sim_time:=true
 ```
 
 Координаты в консоли во время любого прогона: `ros2 topic echo /odom --field pose.pose.position` (пример из [справки самой команды][ros-echo-field]).
@@ -435,19 +442,41 @@ python3 scripts/plot_odom.py odom_raw.csv odom_filter.csv
 
 ### Результаты
 
-*Заполняется после запуска на стенде: вывод части 1 и сравнение с расчётом, координаты из консоли, оба CSV и график.*
+Стенд: MacBook (Apple M4), Lima 2.3.0, Ubuntu 24.04.5 (arm64), ROS 2 Jazzy, Gazebo Harmonic, Verilator 5.020. Сборка `turtlebot3_gazebo` с моделью фильтра заняла около 8 с.
+
+**Часть 1.** Вывод `./obj_dir/Viiravg` ([`results/step.csv`](results/step.csv)) совпал с расчётом из раздела 4 во всех контрольных строках:
+
+```text
+1,4.688
+64,190.203
+193,285.188
+400,299.016
+799,0.000
+```
+
+**Проверка стенда до правок** ([`results/check_before_patch.txt`](results/check_before_patch.txt)). `/odom` появился через 6 с после запуска мира, по команде `TwistStamped` 0,1 м/с робот проехал 0,55 м за 6 с. Ошибка типов подтвердилась: у исходного узла `turtlebot3_drive` в `/cmd_vel` тип `Twist`, а мост подписан на `TwistStamped`.
+
+**Часть 2.** Скорость робота по одометрии с фильтром, время от начала движения ([`results/odom_filter.csv`](results/odom_filter.csv)):
+
+| Время | Расчёт, м/с | Одометрия, м/с |
+|---|---|---|
+| 0,64 с | 0,190 | 0,193 |
+| 1,48 с | 0,270 | 0,271 |
+| 1,93 с | 0,285 | 0,286 |
+| 4,0 с | 0,299 | 0,299 |
+
+Без фильтра ([`results/odom_raw.csv`](results/odom_raw.csv)) робот выходит на 0,3 м/с за 0,3 с, это предел ускорения плагина DiffDrive 1 м/с². Робот едет прямо: координата `y` в конце обоих прогонов порядка 1e-11 м. Первые строки координат из консоли: [`results/filter_positions.txt`](results/filter_positions.txt).
+
+![Скорость робота без фильтра и с фильтром](results/speed.png)
+
+![Gazebo: TurtleBot3 Burger в пустом мире, узел с фильтром](results/gazebo.png)
+
+Снимок окна Gazebo снят на виртуальном экране Xvfb командой `import -window root` (ImageMagick), камера подведена к роботу сервисом окна Gazebo `/gui/move_to`.
 
 ## 9. Что может не получиться
 
-- **Gazebo без экрана.** У лидара Burger тип `gpu_lidar`, ему нужна графика, а в Lima нет X-сервера. По [документации Gazebo][gz-headless] без X-сервера нужен ключ `--headless-rendering`, а файл запуска ROBOTIS его не передаёт ([строка 47][tb-empty]). Если сервер падает, мир запускается на виртуальном экране:
-
-  ```bash
-  sudo apt install xvfb
-  xvfb-run -a ros2 launch turtlebot3_gazebo empty_world.launch.py
-  ```
-
-  Запасной вариант: дописать `--headless-rendering` в строку 47 файла запуска. Окно Gazebo в Lima, скорее всего, не откроется, но для задачи оно не нужно.
-- **Время.** Таймер узла идёт по часам компьютера ([строка 58][tb-timer]), а время в CSV это время симуляции. Если симуляция медленнее реального времени, фильтр на графике будет выглядеть быстрее расчёта. В отчёте стоит записать, во сколько раз симуляция медленнее.
+- **Gazebo без экрана.** У лидара Burger тип `gpu_lidar`, ему нужна графика, а в Lima нет X-сервера. По [документации Gazebo][gz-headless] без X-сервера нужен ключ `--headless-rendering`, а файл запуска ROBOTIS его не передаёт ([строка 47][tb-empty]). На стенде без `xvfb-run` окно Gazebo упало с ошибкой Qt `could not connect to display`, а `/odom` не появился за 180 с. С `xvfb-run` мир поднимается за 6 с, поэтому все команды запуска мира в этом README идут через него.
+- **Время.** Таймер по часам компьютера давал неверный результат при медленной симуляции, поэтому в узле `create_timer` и `use_sim_time:=true` (раздел 7.4).
 - **Скорость.** Узел задаёт 0,3 м/с, у настоящего Burger предел 0,22 м/с. Если нужно как у настоящего, меняется одно число в [строке 34 .hpp][tb-hpp-lin].
 
 ## 10. Источники

@@ -1,0 +1,196 @@
+sim_time {
+  sec: 1
+  nsec: 109000000
+}
+real_time {
+  sec: 3
+  nsec: 589014842
+}
+iterations: 1109
+real_time_factor: 0.19414844357017244
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 110000000
+}
+real_time {
+  sec: 3
+  nsec: 592083319
+}
+iterations: 1110
+real_time_factor: 0.325894572454022
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 111000000
+}
+real_time {
+  sec: 3
+  nsec: 593081617
+}
+iterations: 1111
+real_time_factor: 1.0017049017427662
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 112000000
+}
+real_time {
+  sec: 3
+  nsec: 595795008
+}
+iterations: 1112
+real_time_factor: 0.36854253588959351
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 113000000
+}
+real_time {
+  sec: 3
+  nsec: 596792264
+}
+iterations: 1113
+real_time_factor: 1.0027515502538966
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 114000000
+}
+real_time {
+  sec: 3
+  nsec: 598053063
+}
+iterations: 1114
+real_time_factor: 0.79314783720482007
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 115000000
+}
+real_time {
+  sec: 3
+  nsec: 598792776
+}
+iterations: 1115
+real_time_factor: 1.3518756598843065
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 116000000
+}
+real_time {
+  sec: 3
+  nsec: 599982867
+}
+iterations: 1116
+real_time_factor: 0.84027187836896511
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 117000000
+}
+real_time {
+  sec: 3
+  nsec: 601232749
+}
+iterations: 1117
+real_time_factor: 0.800075527129761
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 118000000
+}
+real_time {
+  sec: 3
+  nsec: 602117130
+}
+iterations: 1118
+real_time_factor: 1.1307343780565164
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 119000000
+}
+real_time {
+  sec: 3
+  nsec: 602790134
+}
+iterations: 1119
+real_time_factor: 1.4858752696863615
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 120000000
+}
+real_time {
+  sec: 3
+  nsec: 603982557
+}
+iterations: 1120
+real_time_factor: 0.83862857392049628
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 121000000
+}
+real_time {
+  sec: 3
+  nsec: 604790062
+}
+iterations: 1121
+real_time_factor: 1.2383824248766262
+step_size {
+  nsec: 1000000
+}
+
+sim_time {
+  sec: 1
+  nsec: 122000000
+}
+real_time {
+  sec: 3
+  nsec: 605955903
+}
+iterations: 1122
+real_time_factor: 0.85774989899994936
+step_size {
+  nsec: 1000000
+}
+

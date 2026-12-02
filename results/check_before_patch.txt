@@ -1,0 +1,9 @@
+odom появился через ~6 с
+x до команды: 9.600813429960614e-09
+x после 6 с TwistStamped 0,1 м/с: 0.5547500095990082
+Publisher count: 1
+Node name: turtlebot3_drive_node
+Topic type: geometry_msgs/msg/Twist
+Subscription count: 1
+Node name: ros_gz_bridge
+Topic type: geometry_msgs/msg/TwistStamped

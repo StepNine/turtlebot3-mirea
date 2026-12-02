@@ -1,0 +1,14 @@
+sim_time {
+  sec: 1
+  nsec: 103000000
+}
+real_time {
+  sec: 3
+  nsec: 511958722
+}
+iterations: 1103
+real_time_factor: 0.99431846429501825
+step_size {
+  nsec: 1000000
+}
+
