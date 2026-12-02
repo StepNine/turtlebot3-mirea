@@ -1,0 +1,204 @@
+diff --git a/turtlebot3_gazebo/CMakeLists.txt b/turtlebot3_gazebo/CMakeLists.txt
+index bbbdf2b..bc460bd 100644
+--- a/turtlebot3_gazebo/CMakeLists.txt
++++ b/turtlebot3_gazebo/CMakeLists.txt
+@@ -51,13 +51,15 @@ include_directories(
+ set(EXEC_NAME "turtlebot3_drive")
+ 
+ add_executable(${EXEC_NAME} src/turtlebot3_drive.cpp)
+-target_link_libraries(${EXEC_NAME}
++target_link_libraries(${EXEC_NAME} PUBLIC
+   ${geometry_msgs_TARGETS}
+   ${nav_msgs_TARGETS}
+   ${sensor_msgs_TARGETS}
+   rclcpp::rclcpp
+   tf2::tf2
+ )
++find_package(verilator REQUIRED HINTS $ENV{VERILATOR_ROOT})
++verilate(${EXEC_NAME} SOURCES hdl/iiravg.v VERILATOR_ARGS -GLGALPHA=6 -GOW=21 --x-initial 0)
+ 
+ set(OBSTACLE_LIBS
+   obstacles
+diff --git a/turtlebot3_gazebo/hdl/iiravg.v b/turtlebot3_gazebo/hdl/iiravg.v
+new file mode 100644
+index 0000000..00f2ff5
+--- /dev/null
++++ b/turtlebot3_gazebo/hdl/iiravg.v
+@@ -0,0 +1,76 @@
++////////////////////////////////////////////////////////////////////////////////
++//
++// Filename: 	iiravg.v
++// {{{
++// Project:	DSP Filtering Example Project
++//
++// Purpose:	Implements a simple recursive filter.
++//
++// Creator:	Dan Gisselquist, Ph.D.
++//		Gisselquist Technology, LLC
++//
++////////////////////////////////////////////////////////////////////////////////
++// }}}
++// Copyright (C) 2017-2024, Gisselquist Technology, LLC
++// {{{
++// This file is part of the DSP filtering set of designs.
++//
++// The DSP filtering designs are free RTL designs: you can redistribute them
++// and/or modify any of them under the terms of the GNU Lesser General Public
++// License as published by the Free Software Foundation, either version 3 of
++// the License, or (at your option) any later version.
++//
++// The DSP filtering designs are distributed in the hope that they will be
++// useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
++// MERCHANTIBILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Lesser
++// General Public License for more details.
++//
++// You should have received a copy of the GNU Lesser General Public License
++// along with these designs.  (It's in the $(ROOT)/doc directory.  Run make
++// with no target there if the PDF file isn't present.)  If not, see
++// <http://www.gnu.org/licenses/> for a copy.
++// }}}
++// License:	LGPL, v3, as defined and found on www.gnu.org,
++// {{{
++//		http://www.gnu.org/licenses/lgpl.html
++//
++////////////////////////////////////////////////////////////////////////////////
++//
++//
++`default_nettype	none
++// }}}
++module	iiravg #(
++		// {{{
++		parameter	IW=15, OW=16, LGALPHA=4,
++		parameter	[OW-1:0]	RESET_VALUE = 0,
++		localparam	AW=OW
++		// }}}
++	) (
++		// {{{
++		// (i_clk, i_reset, i_ce, i_data, o_data);
++		//
++		input	wire	i_clk, i_reset, i_ce,
++		input	wire	[(IW-1):0]	i_data,
++		output	wire	[(OW-1):0]	o_data
++		// }}}
++	);
++
++	// Local declarations
++	// {{{
++	wire	signed [(AW-1):0]	difference, adjustment;
++	reg	[(AW-1):0]	r_average;
++	// }}}
++
++	assign	difference = { i_data, {(AW-IW){1'b0}} } - r_average;
++	assign	adjustment ={ {(LGALPHA){(difference[(AW-1)])}},
++				difference[(AW-1):LGALPHA] };
++
++	always @(posedge i_clk)
++	if (i_reset)
++		r_average <= RESET_VALUE;
++	else if (i_ce)
++		r_average <= r_average + adjustment;
++
++	assign	o_data = r_average;
++
++endmodule
+diff --git a/turtlebot3_gazebo/include/turtlebot3_gazebo/turtlebot3_drive.hpp b/turtlebot3_gazebo/include/turtlebot3_gazebo/turtlebot3_drive.hpp
+index 0d01ef2..fabddfe 100644
+--- a/turtlebot3_gazebo/include/turtlebot3_gazebo/turtlebot3_drive.hpp
++++ b/turtlebot3_gazebo/include/turtlebot3_gazebo/turtlebot3_drive.hpp
+@@ -23,6 +23,7 @@
+ #include <sensor_msgs/msg/laser_scan.hpp>
+ #include <tf2/LinearMath/Matrix3x3.hpp>
+ #include <tf2/LinearMath/Quaternion.hpp>
++#include "Viiravg.h"
+ 
+ #define DEG2RAD (M_PI / 180.0)
+ #define RAD2DEG (180.0 / M_PI)
+@@ -60,6 +61,7 @@ private:
+ 
+   // ROS timer
+   rclcpp::TimerBase::SharedPtr update_timer_;
++  Viiravg filter_;
+ 
+   // Function prototypes
+   void update_callback();
+diff --git a/turtlebot3_gazebo/params/turtlebot3_burger_bridge.yaml b/turtlebot3_gazebo/params/turtlebot3_burger_bridge.yaml
+index 4584034..affdd0d 100644
+--- a/turtlebot3_gazebo/params/turtlebot3_burger_bridge.yaml
++++ b/turtlebot3_gazebo/params/turtlebot3_burger_bridge.yaml
+@@ -29,7 +29,7 @@
+ # gz topic subscribed to by DiffDrive plugin
+ - ros_topic_name: "cmd_vel"
+   gz_topic_name: "cmd_vel"
+-  ros_type_name: "geometry_msgs/msg/TwistStamped" # If you use Twist, you need to change the type to Twist
++  ros_type_name: "geometry_msgs/msg/Twist" # If you use Twist, you need to change the type to Twist
+   gz_type_name: "gz.msgs.Twist"
+   direction: ROS_TO_GZ
+ 
+diff --git a/turtlebot3_gazebo/src/turtlebot3_drive.cpp b/turtlebot3_gazebo/src/turtlebot3_drive.cpp
+index 2404ca1..fc83553 100644
+--- a/turtlebot3_gazebo/src/turtlebot3_drive.cpp
++++ b/turtlebot3_gazebo/src/turtlebot3_drive.cpp
+@@ -109,56 +109,13 @@ void Turtlebot3Drive::update_cmd_vel(double linear, double angular)
+ ********************************************************************************/
+ void Turtlebot3Drive::update_callback()
+ {
+-  static uint8_t turtlebot3_state_num = 0;
+-  double escape_range = 30.0 * DEG2RAD;
+-  double check_forward_dist = 0.7;
+-  double check_side_dist = 0.6;
+-
+-  switch (turtlebot3_state_num) {
+-    case GET_TB3_DIRECTION:
+-      if (scan_data_[CENTER] > check_forward_dist) {
+-        if (scan_data_[LEFT] < check_side_dist) {
+-          prev_robot_pose_ = robot_pose_;
+-          turtlebot3_state_num = TB3_RIGHT_TURN;
+-        } else if (scan_data_[RIGHT] < check_side_dist) {
+-          prev_robot_pose_ = robot_pose_;
+-          turtlebot3_state_num = TB3_LEFT_TURN;
+-        } else {
+-          turtlebot3_state_num = TB3_DRIVE_FORWARD;
+-        }
+-      }
+-
+-      if (scan_data_[CENTER] < check_forward_dist) {
+-        prev_robot_pose_ = robot_pose_;
+-        turtlebot3_state_num = TB3_RIGHT_TURN;
+-      }
+-      break;
+-
+-    case TB3_DRIVE_FORWARD:
+-      update_cmd_vel(LINEAR_VELOCITY, 0.0);
+-      turtlebot3_state_num = GET_TB3_DIRECTION;
+-      break;
+-
+-    case TB3_RIGHT_TURN:
+-      if (fabs(prev_robot_pose_ - robot_pose_) >= escape_range) {
+-        turtlebot3_state_num = GET_TB3_DIRECTION;
+-      } else {
+-        update_cmd_vel(0.0, -1 * ANGULAR_VELOCITY);
+-      }
+-      break;
+-
+-    case TB3_LEFT_TURN:
+-      if (fabs(prev_robot_pose_ - robot_pose_) >= escape_range) {
+-        turtlebot3_state_num = GET_TB3_DIRECTION;
+-      } else {
+-        update_cmd_vel(0.0, ANGULAR_VELOCITY);
+-      }
+-      break;
+-
+-    default:
+-      turtlebot3_state_num = GET_TB3_DIRECTION;
+-      break;
+-  }
++  filter_.i_ce = 1;
++  filter_.i_data = LINEAR_VELOCITY * 1000;
++  filter_.i_clk = 0;
++  filter_.eval();
++  filter_.i_clk = 1;
++  filter_.eval();
++  update_cmd_vel(filter_.o_data / 64000.0, 0.0);
+ }
+ 
+ /*******************************************************************************

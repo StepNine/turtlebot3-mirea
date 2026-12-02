@@ -111,7 +111,7 @@ y[i] = y[i-1] + α * (x[i] - y[i-1])
 | `LGALPHA` | 6 | α = 1/64, фильтр отзывается примерно за 64 такта, это 0,64 с |
 | `OW` | 21 | ширина выхода, 6 лишних разрядов под дробную часть |
 
-Зачем дробная часть: сдвиг отбрасывает остаток, и без лишних разрядов выход застрял бы примерно на 268 мм/с вместо 300. С шестью дробными разрядами выход доходит до 299,016 мм/с. Поэтому в узле выход делится на 64. Ключ [`--x-initial 0`][vl-opt-x] заставляет Verilator обнулить регистр на старте.
+Зачем дробная часть: сдвиг отбрасывает остаток, и с шириной по умолчанию (`OW = 16`, один дробный разряд) выход застрял бы примерно на 268 мм/с вместо 300. С шестью дробными разрядами выход доходит до 299,016 мм/с. Поэтому в узле выход делится на 64. Ключ [`--x-initial 0`][vl-opt-x] заставляет Verilator обнулить регистр на старте.
 
 Расчёт ступеньки 300 мм/с по формуле модуля (это расчёт, не измерение, один такт 10 мс):
 
@@ -255,7 +255,6 @@ cp /usr/share/verilator/examples/make_hello_c/sim_main.cpp .
 -        // Evaluate model
 -        top->eval();
 -    }
-+    // Ступенька: 400 тактов по 300 мм/с, потом 400 тактов 0
 +    top->i_ce = 1;
 +    for (int k = 1; k <= 800; k++) {
 +        top->i_data = (k <= 400) ? 300 : 0;
@@ -325,7 +324,7 @@ cp ~/turtlebot3-mirea/part1/iiravg.v hdl/
 +#include "Viiravg.h"
 @@
    rclcpp::TimerBase::SharedPtr update_timer_;
-+  Viiravg filter_;  // модель фильтра из iiravg.v
++  Viiravg filter_;
 ```
 
 ### 7.4 turtlebot3_drive.cpp: тело одной функции
@@ -335,14 +334,12 @@ cp ~/turtlebot3-mirea/part1/iiravg.v hdl/
 ```cpp
 void Turtlebot3Drive::update_callback()
 {
-  // один такт фильтра: на вход скорость из LINEAR_VELOCITY в мм/с
   filter_.i_ce = 1;
   filter_.i_data = LINEAR_VELOCITY * 1000;
   filter_.i_clk = 0;
   filter_.eval();
   filter_.i_clk = 1;
   filter_.eval();
-  // на выходе мм/с, умноженные на 64, переводим в м/с
   update_cmd_vel(filter_.o_data / 64000.0, 0.0);
 }
 ```
@@ -372,7 +369,7 @@ git -C src/turtlebot3_simulations diff > ~/turtlebot3-mirea/part2/turtlebot3_gaz
 | `turtlebot3_burger_bridge.yaml` | 1 слово |
 | `CMakeLists.txt` | 1 слово и 2 строки |
 | `turtlebot3_drive.hpp` | 2 строки |
-| `turtlebot3_drive.cpp` | 7 строк кода и 2 комментария |
+| `turtlebot3_drive.cpp` | 7 строк |
 | `scripts/plot_odom.py` | 12 строк по примеру matplotlib |
 
 ## 8. Запуск и результаты
@@ -412,7 +409,6 @@ ros2 run turtlebot3_gazebo turtlebot3_drive
 **График.** `scripts/plot_odom.py`, по [примеру «Line plot»][mpl-line] из галереи matplotlib, CSV читается через [pandas.read_csv][pd-read]:
 
 ```python
-# Скорость робота по одометрии. Основа: пример «Line plot» из галереи matplotlib
 import sys
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -420,8 +416,8 @@ import pandas as pd
 fig, ax = plt.subplots()
 for name in sys.argv[1:]:
     d = pd.read_csv(name, header=None)
-    t = d[0] + d[1] / 1e9                   # время сообщения, с
-    ax.plot(t - t[0], d[12], label=name)    # скорость вперёд, м/с
+    t = d[0] + d[1] / 1e9
+    ax.plot(t - t[0], d[12], label=name)
 ax.set(xlabel='время, с', ylabel='скорость, м/с', title='Разгон TurtleBot3')
 ax.grid()
 ax.legend()
