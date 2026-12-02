@@ -1,0 +1,14 @@
+real_time_factor: 1.3459602349508186
+real_time_factor: 1.0004512034927753
+real_time_factor: 0.99477049152604757
+real_time_factor: 0.85317534801022443
+real_time_factor: 0.87840657048114723
+real_time_factor: 0.65469534406859109
+real_time_factor: 1.6672335260655289
+real_time_factor: 1.7950485381124706
+real_time_factor: 0.98331800996101149
+real_time_factor: 1.0145342171955434
+real_time_factor: 0.28754008308758239
+real_time_factor: 0.37615507820640232
+real_time_factor: 1.0010771590231089
+real_time_factor: 0.62166051740804862

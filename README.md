@@ -63,7 +63,7 @@ flowchart LR
 | Часть | Откуда | Что меняется |
 |---|---|---|
 | Робот Burger, пустой мир, мост, файлы запуска | [ROBOTIS turtlebot3_simulations][tb-tree], ветка `jazzy`, коммит `45633014`, лицензия Apache 2.0 | одно слово в настройках моста |
-| Узел `turtlebot3_drive` | там же, [`src/turtlebot3_drive.cpp`][tb-cpp] | 7 строк внутри одной функции |
+| Узел `turtlebot3_drive` | там же, [`src/turtlebot3_drive.cpp`][tb-cpp] | 7 строк внутри одной функции и 1 слово в строке таймера |
 | Фильтр `iiravg.v` | библиотека [ZipCPU dspfilters][zip-iiravg], лицензия LGPL v3, разбор в статье [«Two of the Simplest Digital filters»][zip-blog] | ничего, параметры задаются при компиляции |
 | Тест фильтра | пример Verilator [`make_hello_c/sim_main.cpp`][vl-hello-main], лицензия CC0 | имя модели и цикл, около 12 строк |
 | Сборка модели вместе с узлом | пример Verilator [`cmake_hello_c`][vl-hello-cmake], лицензия CC0 | 2 строки и одно слово в CMakeLists узла |
@@ -74,7 +74,7 @@ flowchart LR
 Почему именно так:
 
 - **Робот.** TurtleBot3 это учебный робот ROBOTIS с официальной симуляцией под ROS 2 Jazzy ([e-Manual, Simulation][em-sim]). У него уже есть описание URDF и кинематика, как требует задание.
-- **Узел.** В `turtlebot3_drive` уже есть таймер на 10 мс ([строка 58][tb-timer]), отправка скорости `update_cmd_vel` ([строки 98–105][tb-updcmd]) и подписка на одометрию. Вместо своей программы достаточно заменить содержимое функции `update_callback` ([строки 110–162][tb-updcb]), где сейчас стоит объезд препятствий.
+- **Узел.** В `turtlebot3_drive` уже есть таймер на 10 мс ([строка 58][tb-timer]), отправка скорости `update_cmd_vel` ([строки 98–105][tb-updcmd]) и подписка на одометрию. Вместо своей программы достаточно заменить содержимое функции `update_callback` ([строки 110–162][tb-updcb]), где сейчас стоит объезд препятствий, и поменять одно слово в строке таймера (раздел 7.4).
 - **Фильтр.** Формула ФНЧ первого порядка взята из Википедии ([Low-pass filter, Simple infinite impulse response filter][wiki-lpf]), а готовая схема на Verilog из библиотеки ZipCPU.
 
 Данные робота:
@@ -84,9 +84,11 @@ flowchart LR
 | Расстояние между колёсами | 0,160 м | [model.sdf, строки 376–398][tb-sdf] |
 | Радиус колеса | 0,033 м | там же |
 | Предел ускорения в симуляции | 1,0 м/с² | там же |
-| Частота одометрии | 30 Гц | там же |
+| Частота одометрии | 50 Гц (в SDF написано 30, но не действует) | [model.sdf, строка 394][tb-sdf], [DiffDrive.cc, строка 323][gz-dd-odom] |
 | Скорость, которую задаёт узел | 0,3 м/с | [turtlebot3_drive.hpp, строка 34][tb-hpp-lin] |
 | Наибольшая скорость настоящего Burger | 0,22 м/с | [e-Manual, Features][em-features] |
+
+Про частоту одометрии: в SDF у ROBOTIS параметр назван `odom_publisher_frequency`, а плагин читает `odom_publish_frequency` и по умолчанию берёт 50 Гц. Поэтому значение 30 не действует, и в CSV шаг 20 мс. На работу это не влияет, но в отчёте частоту правильно указывать 50 Гц.
 
 Описаний робота два, оба в формате XML: URDF ([`turtlebot3_burger.urdf`][tb-urdf]) нужен ROS, а SDF ([`model.sdf`][tb-sdf]) нужен Gazebo, в нём та же геометрия плюс физика, датчики и плагин DiffDrive. Какие топики мост передаёт между ROS и Gazebo, записано в YAML ([`turtlebot3_burger_bridge.yaml`][tb-bridge]), а запуск описан в Python ([`empty_world.launch.py`][tb-empty]).
 
@@ -120,7 +122,7 @@ y[i] = y[i-1] + α * (x[i] - y[i-1])
 | 1 | 0,01 с | 4,688 |
 | 64 | 0,64 с | 190,203 (63 %) |
 | 193 | 1,93 с | 285,188 (95 %) |
-| 399 и дальше | 3,99 с | 299,016 |
+| 399 и 400 | 3,99 с | 299,016 |
 
 Без фильтра плагин DiffDrive разгоняет робота до 0,3 м/с примерно за 0,3 с, с фильтром до 95 % скорости примерно за 1,9 с. Разница должна быть хорошо видна на графике.
 
@@ -207,7 +209,7 @@ source ~/.bashrc
 xvfb-run -a ros2 launch turtlebot3_gazebo empty_world.launch.py
 ```
 
-В Lima нет экрана, поэтому мир запускается на виртуальном экране Xvfb (почему, см. [раздел 9](#9-что-может-не-получиться)). Без `xvfb-run` окно Gazebo падает, а сервер за 180 с так и не начал публиковать `/odom`.
+В Lima нет экрана, поэтому мир запускается на виртуальном экране Xvfb (почему, см. [раздел 9](#9-что-может-не-получиться)). Без `xvfb-run` окно Gazebo падает, а сервер так и не начал публиковать `/odom` ([журнал](results/evidence/no_xvfb_world.log)).
 
 Терминал 2 (новый `limactl shell ros`), координаты робота:
 
@@ -351,7 +353,7 @@ void Turtlebot3Drive::update_callback()
 +  update_timer_ = this->create_timer(10ms, std::bind(&Turtlebot3Drive::update_callback, this));
 ```
 
-Без этого таймер идёт по часам компьютера, а симуляция в Lima без видеокарты работает медленнее реального времени (на стенде от 0,19 до 1,49 от реального). Фильтр тогда успевал сделать сотни тактов за доли секунды симуляции, и разгон с фильтром почти не отличался от разгона без него. `create_timer` по описанию в `rclcpp/node.hpp` создаёт таймер по часам узла, а с `use_sim_time:=true` часы узла это время симуляции из топика `/clock`. Теперь один такт фильтра это ровно 10 мс времени симуляции, это и есть дискретное время.
+Без этого таймер идёт по часам компьютера ([прогон со старым таймером](results/evidence/odom_filter_walltimer.csv): скорость 0,284 м/с уже через 0,32 с после начала движения, а с таймером по времени симуляции в тот же момент было 0,124), а симуляция в Lima без видеокарты работает медленнее реального времени (на стенде от 0,19 до 1,8 от реального, по `real_time_factor` из `/stats`). Фильтр тогда успевал сделать сотни тактов за доли секунды симуляции, и разгон с фильтром почти не отличался от разгона без него. `create_timer` по описанию в `rclcpp/node.hpp` создаёт таймер по часам узла, а с `use_sim_time:=true` часы узла это время симуляции из топика `/clock`. Теперь один такт фильтра это ровно 10 мс времени симуляции, это и есть дискретное время.
 
 ### 7.5 Сборка и сохранение правок
 
@@ -442,7 +444,7 @@ python3 scripts/plot_odom.py odom_raw.csv odom_filter.csv
 
 ### Результаты
 
-Стенд: MacBook (Apple M4), Lima 2.3.0, Ubuntu 24.04.5 (arm64), ROS 2 Jazzy, Gazebo Harmonic, Verilator 5.020. Сборка `turtlebot3_gazebo` с моделью фильтра заняла около 8 с.
+Стенд: MacBook (Apple M4), Lima 2.3.0, Ubuntu 24.04.5 (arm64), ROS 2 Jazzy, Gazebo Harmonic, Verilator 5.020. Сборка `turtlebot3_gazebo` с моделью фильтра занимает 6–8 с. Версии: [`results/evidence/env.txt`](results/evidence/env.txt).
 
 **Часть 1.** Вывод `./obj_dir/Viiravg` ([`results/step.csv`](results/step.csv)) совпал с расчётом из раздела 4 во всех контрольных строках:
 
@@ -458,24 +460,26 @@ python3 scripts/plot_odom.py odom_raw.csv odom_filter.csv
 
 **Часть 2.** Скорость робота по одометрии с фильтром, время от начала движения ([`results/odom_filter.csv`](results/odom_filter.csv)):
 
-| Время | Расчёт, м/с | Одометрия, м/с |
+| Время замера | Расчёт на том же такте, м/с | Одометрия, м/с |
 |---|---|---|
 | 0,64 с | 0,190 | 0,193 |
 | 1,48 с | 0,270 | 0,271 |
-| 1,93 с | 0,285 | 0,286 |
-| 4,0 с | 0,299 | 0,299 |
+| 1,94 с | 0,285 | 0,286 |
+| 4,02 с | 0,299 | 0,299 |
 
-Без фильтра ([`results/odom_raw.csv`](results/odom_raw.csv)) робот выходит на 0,3 м/с за 0,3 с, это предел ускорения плагина DiffDrive 1 м/с². Робот едет прямо: координата `y` в конце обоих прогонов порядка 1e-11 м. Первые строки координат из консоли: [`results/filter_positions.txt`](results/filter_positions.txt).
+Одометрия приходит раз в 20 мс, поэтому в таблице ближайшие замеры. Расчёт взят на том же такте фильтра (такт 10 мс).
+
+Без фильтра ([`results/odom_raw.csv`](results/odom_raw.csv)) робот разгоняется до 0,2999 м/с за 0,30 с и до 0,3000 м/с за 0,32 с, это предел ускорения плагина DiffDrive 1 м/с². Робот едет прямо: координата `y` в конце обоих прогонов порядка 1e-11 м. Первые строки координат из консоли: [`results/filter_positions.txt`](results/filter_positions.txt).
 
 ![Скорость робота без фильтра и с фильтром](results/speed.png)
 
 ![Gazebo: TurtleBot3 Burger в пустом мире, узел с фильтром](results/gazebo.png)
 
-Снимок окна Gazebo снят на виртуальном экране Xvfb командой `import -window root` (ImageMagick), камера подведена к роботу сервисом окна Gazebo `/gui/move_to`.
+Снимок окна Gazebo снят на виртуальном экране Xvfb командой `import -window root` (ImageMagick), камера подведена к роботу сервисом окна Gazebo `/gui/move_to` (ответ `data: true`, [`results/evidence/screenshot_move_to.txt`](results/evidence/screenshot_move_to.txt)).
 
 ## 9. Что может не получиться
 
-- **Gazebo без экрана.** У лидара Burger тип `gpu_lidar`, ему нужна графика, а в Lima нет X-сервера. По [документации Gazebo][gz-headless] без X-сервера нужен ключ `--headless-rendering`, а файл запуска ROBOTIS его не передаёт ([строка 47][tb-empty]). На стенде без `xvfb-run` окно Gazebo упало с ошибкой Qt `could not connect to display`, а `/odom` не появился за 180 с. С `xvfb-run` мир поднимается за 6 с, поэтому все команды запуска мира в этом README идут через него.
+- **Gazebo без экрана.** У лидара Burger тип `gpu_lidar`, ему нужна графика, а в Lima нет X-сервера. По [документации Gazebo][gz-headless] без X-сервера нужен ключ `--headless-rendering`, а файл запуска ROBOTIS его не передаёт ([строка 47][tb-empty]). На стенде без `xvfb-run` окно Gazebo упало с ошибкой Qt `could not connect to display`, а `/odom` не появился ([журнал](results/evidence/no_xvfb_world.log)). С `xvfb-run` мир поднимается за 6 с, поэтому все команды запуска мира в этом README идут через него.
 - **Время.** Таймер по часам компьютера давал неверный результат при медленной симуляции, поэтому в узле `create_timer` и `use_sim_time:=true` (раздел 7.4).
 - **Скорость.** Узел задаёт 0,3 м/с, у настоящего Burger предел 0,22 м/с. Если нужно как у настоящего, меняется одно число в [строке 34 .hpp][tb-hpp-lin].
 
@@ -542,6 +546,7 @@ Lima и Python:
 [em-sim]: https://emanual.robotis.com/docs/en/platform/turtlebot3/simulation/
 [em-features]: https://emanual.robotis.com/docs/en/platform/turtlebot3/features/
 [gz-dd]: https://github.com/gazebosim/gz-sim/blob/5db0607bbd5f811699360c22f255703e0642a344/src/systems/diff_drive/DiffDrive.cc#L633-L637
+[gz-dd-odom]: https://github.com/gazebosim/gz-sim/blob/5db0607bbd5f811699360c22f255703e0642a344/src/systems/diff_drive/DiffDrive.cc#L323
 [gz-headless]: https://gazebosim.org/api/sim/8/headless_rendering.html
 [zip-iiravg]: https://github.com/ZipCPU/dspfilters/blob/16d7dc3b23af167759693da9caff7c7111805873/rtl/iiravg.v
 [zip-core]: https://github.com/ZipCPU/dspfilters/blob/16d7dc3b23af167759693da9caff7c7111805873/rtl/iiravg.v#L64-L66

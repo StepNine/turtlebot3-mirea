@@ -1,0 +1,76 @@
+[INFO] [launch]: All log files can be found below /home/dima.guest/.ros/log/2026-12-02-15-38-54-879873-lima-ros-40959
+[INFO] [launch]: Default logging verbosity is set to INFO
+urdf_file_name : turtlebot3_burger.urdf
+urdf_file_name : turtlebot3_burger.urdf
+[INFO] [gazebo-1]: process started with pid [40979]
+[INFO] [gazebo-2]: process started with pid [40980]
+[INFO] [create-3]: process started with pid [40981]
+[INFO] [parameter_bridge-4]: process started with pid [40984]
+[INFO] [robot_state_publisher-5]: process started with pid [40985]
+[robot_state_publisher-5] [INFO] [1796243935.165648913] [robot_state_publisher]: Robot initialized
+[create-3] [INFO] [1796243935.174729974] [ros_gz_sim]: Requesting list of world names.
+[gazebo-2] qt.qpa.xcb: could not connect to display 
+[gazebo-2] qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+[gazebo-2] This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+[gazebo-2] 
+[gazebo-2] Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vnc, wayland-egl, wayland, wayland-xcomposite-egl, wayland-xcomposite-glx, xcb.
+[gazebo-2] 
+[gazebo-2] Stack trace (most recent call last):
+[gazebo-2] #28   Object "[0xffffffffffffffff]", at 0xffffffffffffffff, in 
+[gazebo-2] #27   Object "gz sim -g -v2", at 0xbe6550ae0baf, in _start
+[gazebo-2] #26   Object "/lib/aarch64-linux-gnu/libc.so.6", at 0xe9f7ca118597, in __libc_start_main
+[gazebo-2] #25   Object "/lib/aarch64-linux-gnu/libc.so.6", at 0xe9f7ca1184c3, in 
+[gazebo-2] #24   Object "gz sim -g -v2", at 0xbe6550ae0b2f, in 
+[gazebo-2] #23   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca5463af, in ruby_run_node
+[gazebo-2] #22   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca541d57, in 
+[gazebo-2] #21   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca6e5d47, in rb_vm_exec
+[gazebo-2] #20   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca6e2ea7, in 
+[gazebo-2] #19   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca6de813, in 
+[gazebo-2] #18   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca6dc597, in 
+[gazebo-2] #17   Object "/usr/lib/aarch64-linux-gnu/ruby/3.2.0/fiddle.so", at 0xe9f7c53e6467, in 
+[gazebo-2] #16   Object "/lib/aarch64-linux-gnu/libruby-3.2.so.3.2", at 0xe9f7ca6a4727, in rb_nogvl
+[gazebo-2] #15   Object "/usr/lib/aarch64-linux-gnu/ruby/3.2.0/fiddle.so", at 0xe9f7c53e5ec3, in 
+[gazebo-2] #14   Object "/lib/aarch64-linux-gnu/libffi.so.8", at 0xe9f7c53b383b, in 
+[gazebo-2] #13   Object "/lib/aarch64-linux-gnu/libffi.so.8", at 0xe9f7c53b6623, in 
+[gazebo-2] #12   Object "/opt/ros/jazzy/opt/gz_sim_vendor/lib/libgz-sim8-gz.so.8.15.0", at 0xe9f7c477aa93, in runGui
+[gazebo-2] #11   Object "/opt/ros/jazzy/opt/gz_sim_vendor/lib/libgz-sim8-gui.so.8", at 0xe9f7c45a416f, in gz::sim::v8::gui::runGui(int&, char**, char const*, char const*, int, char const*, char const*)
+[gazebo-2] #10   Object "/opt/ros/jazzy/opt/gz_sim_vendor/lib/libgz-sim8-gui.so.8", at 0xe9f7c45a1dbf, in gz::sim::v8::gui::createGui(int&, char**, char const*, char const*, bool, char const*, int, char const*, char const*)
+[gazebo-2] #9    Object "/opt/ros/jazzy/opt/gz_gui_vendor/lib/libgz-gui8.so.8", at 0xe9f7c37cfa23, in gz::gui::Application::Application(int&, char**, gz::gui::WindowType, char const*)
+[gazebo-2] #8    Object "/lib/aarch64-linux-gnu/libQt5Widgets.so.5", at 0xe9f7c31f8b97, in QApplicationPrivate::init()
+[gazebo-2] #7    Object "/lib/aarch64-linux-gnu/libQt5Gui.so.5", at 0xe9f7c2051ec7, in QGuiApplicationPrivate::init()
+[gazebo-2] #6    Object "/lib/aarch64-linux-gnu/libQt5Core.so.5", at 0xe9f7c1c54107, in QCoreApplicationPrivate::init()
+[gazebo-2] #5    Object "/lib/aarch64-linux-gnu/libQt5Gui.so.5", at 0xe9f7c204ea3f, in QGuiApplicationPrivate::createEventDispatcher()
+[gazebo-2] #4    Object "/lib/aarch64-linux-gnu/libQt5Gui.so.5", at 0xe9f7c204e64f, in QGuiApplicationPrivate::createPlatformIntegration()
+[gazebo-2] #3    Object "/lib/aarch64-linux-gnu/libQt5Core.so.5", at 0xe9f7c1a1124b, in QMessageLogger::fatal(char const*, ...) const
+[gazebo-2] #2    Object "/lib/aarch64-linux-gnu/libc.so.6", at 0xe9f7ca117dff, in abort
+[gazebo-2] #1    Object "/lib/aarch64-linux-gnu/libc.so.6", at 0xe9f7ca12cb3b, in gsignal
+[gazebo-2] #0    Object "/lib/aarch64-linux-gnu/libc.so.6", at 0xe9f7ca1774b8, in 
+[gazebo-2] Aborted (Signal sent by tkill() 40983 501)
+[gazebo-1] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[create-3] [INFO] [1796243935.648262848] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-3]: process has finished cleanly [pid 40981]
+[parameter_bridge-4] [INFO] [1796243936.196190104] [ros_gz_bridge]: Creating GZ->ROS Bridge: [clock (gz.msgs.Clock) -> clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.197209282] [ros_gz_bridge]: Creating GZ->ROS Bridge: [joint_states (gz.msgs.Model) -> joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.199001219] [ros_gz_bridge]: Creating GZ->ROS Bridge: [odom (gz.msgs.Odometry) -> odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.200476236] [ros_gz_bridge]: Creating GZ->ROS Bridge: [tf (gz.msgs.Pose_V) -> tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.201471789] [ros_gz_bridge]: Creating ROS->GZ Bridge: [cmd_vel (geometry_msgs/msg/Twist) -> cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.202245048] [ros_gz_bridge]: Creating GZ->ROS Bridge: [imu (gz.msgs.IMU) -> imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1796243936.202672844] [ros_gz_bridge]: Creating GZ->ROS Bridge: [scan (gz.msgs.LaserScan) -> scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[gazebo-2] Aborted (core dumped)
+[ERROR] [gazebo-2]: process has died [pid 40980, exit code 134, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -g -v2  --force-version 8'].
+[INFO] [launch]: process[gazebo-2] was required: shutting down launched system
+[INFO] [robot_state_publisher-5]: sending signal 'SIGINT' to process[robot_state_publisher-5]
+[INFO] [parameter_bridge-4]: sending signal 'SIGINT' to process[parameter_bridge-4]
+[INFO] [gazebo-1]: sending signal 'SIGINT' to process[gazebo-1]
+[robot_state_publisher-5] [INFO] [1796243936.351088859] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-4] [INFO] [1796243936.351366945] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [parameter_bridge-4]: process has finished cleanly [pid 40984]
+[INFO] [robot_state_publisher-5]: process has finished cleanly [pid 40985]
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="turtlebot3_burger"]/link[@name="base_scan"]/sensor[@name="hls_lfcd_lds"]/gz_frame_id:/home/dima.guest/turtlebot3_ws/install/turtlebot3_gazebo/share/turtlebot3_gazebo/models/turtlebot3_burger/model.sdf:L141]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33m[Wrn] [Ogre2RenderEngine.cc:551] [0m[1;33mUnable to open display: [0m[1;33m. Trying to run in headless mode.[0m[1;33m[0m
+[ERROR] [gazebo-1]: process[gazebo-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [gazebo-1]: sending signal 'SIGTERM' to process[gazebo-1]
+[ERROR] [gazebo-1]: process has died [pid 40979, exit code -15, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -r -s -v2 /home/dima.guest/turtlebot3_ws/install/turtlebot3_gazebo/share/turtlebot3_gazebo/worlds/empty_world.world --force-version 8'].
+[INFO] [launch]: process[gazebo-1] was required: shutting down launched system
+без xvfb-run: /odom получен: no (90 попыток по 3 с, около 6 мин)
